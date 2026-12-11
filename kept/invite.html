@@ -54,8 +54,8 @@
     <div class="wrap">
       <div class="card">
         <img src="img/icon.png" alt="" width="88" height="88">
-        <h1>Fiyonk'a davet edildin</h1>
-        <p class="sub">Arkadaş grubunun hediye hafızası: istek listeleri, kim ne alıyor, ortak hediye. Yalnız arkadaşların görür.</p>
+        <h1 id="title">Fiyonk'a davet edildin</h1>
+        <p class="sub" id="sub">Arkadaş grubunun hediye hafızası: istek listeleri, kim ne alıyor, ortak hediye. Yalnız arkadaşların görür.</p>
 
         <div id="who-block" class="hidden">
           <div class="code-label">Seni davet eden</div>
@@ -79,6 +79,10 @@
 (function () {
   var params = new URLSearchParams(location.search);
   var who = (params.get('u') || '').trim().toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 30);
+  // A draw's own link (?e=): not a person to add but a circle to ask into.
+  var eventToken = (params.get('e') || '').trim().toLowerCase();
+  if (!/^[0-9a-f]{32}$/.test(eventToken)) eventToken = '';
+  if (eventToken) who = '';
   var ua = navigator.userAgent || '';
   var isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var isAndroid = /Android/.test(ua);
@@ -105,7 +109,13 @@
   // "open in app" for a browser that kept the link to itself.
   var play = android.href;
   var openApp = document.getElementById('open-app');
-  var appQuery = who ? '?u=' + encodeURIComponent(who) : '';
+  var appQuery = eventToken ? '?e=' + eventToken
+    : who ? '?u=' + encodeURIComponent(who) : '';
+  if (eventToken) {
+    document.getElementById('title').textContent = 'Fiyonk\'ta bir çekilişe çağrıldın';
+    document.getElementById('sub').textContent = 'Yılbaşı çekilişine katılmak için uygulamayı indir. Katılma isteğin çekilişi açan kişiye gider, o onaylayınca gruptasın.';
+    document.getElementById('note').textContent = 'Uygulamayı kurup kaydolduktan sonra bu linke bir kez daha dokun.';
+  }
   if (isAndroid) {
     ios.classList.add('hidden');
     // intent:// opens the app if it is there and falls through to Play if
