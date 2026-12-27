@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Fiyonk</title>
+<link rel="icon" type="image/png" href="kept/img/icon.png">
+<link rel="apple-touch-icon" href="kept/img/icon.png">
+<style>
+  @font-face{font-family:"Manrope";font-weight:500;font-display:swap;src:url("kept/fonts/Manrope-Medium.ttf") format("truetype");}
+  @font-face{font-family:"Manrope";font-weight:700;font-display:swap;src:url("kept/fonts/Manrope-Bold.ttf") format("truetype");}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
+    font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:500;
+    background:#F1E6DB;color:#0B0A0E;text-align:center;-webkit-font-smoothing:antialiased;}
+  img{width:72px;height:72px;border-radius:20px;}
+  h1{font-size:1.5rem;font-weight:700;}
+  p{color:#5E5660;}
+  .row{display:none;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:6px;}
+  .row.show{display:flex;}
+  .row a{display:block;padding:14px 22px;border-radius:999px;background:#0B0A0E;color:#fff;font-weight:700;text-decoration:none;}
+</style>
+</head>
+<body>
+<img src="kept/img/icon.png" alt="Fiyonk">
+<h1>Fiyonk</h1>
+<p id="msg">Mağazaya yönlendiriyoruz.</p>
+<div class="row" id="row">
+  <a id="ios" href="#">App Store</a>
+  <a id="android" href="#">Google Play</a>
+</div>
+<noscript><p><a href="kept.html">Fiyonk'u tanı</a></p></noscript>
+<script>
+// A link for ads and posts that sends each phone to its own store with a
+// campaign tag, so installs show up per campaign (App Store Connect:
+// Analytics > Campaigns; Play Console: store listing acquisition).
+// `go.html?src=meta-yilbasi` tags both stores with `meta-yilbasi`.
+(function () {
+  var PT = '128625038';
+  var IOS = 'https://apps.apple.com/tr/app/fiyonk-gifts-with-friends/id6811387486';
+  var ANDROID = 'https://play.google.com/store/apps/details?id=com.kuzeycaliskan.kept';
+  var src = (new URLSearchParams(location.search).get('src') || 'site').toLowerCase();
+  if (!/^[a-z0-9_-]{1,40}$/.test(src)) src = 'site';
+  var source = src.indexOf('meta') === 0 ? 'meta' : 'web';
+  var ios = IOS + '?pt=' + PT + '&ct=' + encodeURIComponent(src) + '&mt=8';
+  var android = ANDROID + '&referrer=' + encodeURIComponent(
+    'utm_source=' + source + '&utm_medium=paid&utm_campaign=' + src);
+  document.getElementById('ios').href = ios;
+  document.getElementById('android').href = android;
+
+  var ua = navigator.userAgent || '';
+  var isIos = /iPhone|iPad|iPod/.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var target = isIos ? ios : isAndroid ? android : 'kept.html';
+  location.replace(target);
+
+  // If the hand-over does not happen (blocked, or a desktop), the buttons
+  // are there to tap.
+  setTimeout(function () {
+    document.getElementById('msg').textContent = 'Fiyonk\'u nereden indirmek istersin?';
+    document.getElementById('row').className = 'row show';
+  }, 1800);
+})();
+</script>
+</body>
+</html>
